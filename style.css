@@ -174,6 +174,7 @@ html.no-js .preloader, .preloader.is-done { display: none; }
   .clip { bottom: auto; height: 48%; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 70%, transparent); }
   .clip video { object-position: 54% 50%; }
   .clip--hero { height: 36%; }
+  .footer { padding-bottom: 150px; } /* room for the button bar and the Netlify badge */
   .mission__text em { display: block; }
 }
 
@@ -461,7 +462,7 @@ main, .footer { position: relative; z-index: 2; }
   .stats__list li { border-top: 1px solid var(--line); }
   .stats__list li:last-child { grid-column: 1 / -1; }
   .mission { height: 160vh; }
-  .mission__pin { align-content: end; padding-bottom: 104px; }
+  .mission__pin { align-content: end; padding-bottom: 156px; }
   .mission__text { font-size: clamp(44px, 14vw, 72px); max-width: 10ch; }
   .mission__pin .label { margin-bottom: 16px; }
   .pillars__pin { height: auto; padding: var(--section) 0; overflow: clip; }
@@ -482,9 +483,9 @@ main, .footer { position: relative; z-index: 2; }
   .footer__meta { justify-items: start; }
   .grain { opacity: .03; }
   .mobile-cta {
-    display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 85; gap: 8px; padding: 8px;
+    display: flex; position: fixed; left: 12px; right: 12px; bottom: 64px; z-index: 85; gap: 8px; padding: 8px;
     border-radius: 999px; background: rgba(10, 20, 38, .8); backdrop-filter: blur(12px); border: 1px solid var(--line-2);
-    transform: translateY(150%); transition: transform .5s var(--ease);
+    transform: translateY(260%); transition: transform .5s var(--ease);
   }
   .mobile-cta.is-on { transform: none; }
   .mobile-cta a { flex: 1; text-align: center; padding: 14px; border-radius: 999px; font-weight: 500; min-height: 48px; }
