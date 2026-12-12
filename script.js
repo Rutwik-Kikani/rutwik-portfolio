@@ -222,7 +222,6 @@
     /* --- mission word scrub --- */
     const mission = splitWords($(".mission__text"));
     gsap.to($$(".w", mission), { opacity: 1, stagger: .1, ease: "none", scrollTrigger: { trigger: ".mission", start: "top 45%", end: "65% bottom", scrub: true } });
-    gsap.from(".mission__support", { opacity: 0, y: 30, duration: 1, scrollTrigger: { trigger: ".mission__support", start: "top 90%" } });
 
     /* --- headings: masked word rise --- */
     $$(".js-lines").forEach(h => {
@@ -363,6 +362,7 @@
     /* cursor */
     if (finePointer && !reduced && window.gsap) {
       document.documentElement.classList.add("has-cursor");
+      addEventListener("pointermove", () => $(".cursor").classList.add("is-live"), { once: true });
       const cur = $(".cursor"), dot = $(".cursor__dot"), ring = $(".cursor__ring"), lbl = $(".cursor__label");
       const dx = gsap.quickTo(dot, "x", { duration: .1 }), dy = gsap.quickTo(dot, "y", { duration: .1 });
       const rx = gsap.quickTo(ring, "x", { duration: .5, ease: "power3" }), ry = gsap.quickTo(ring, "y", { duration: .5, ease: "power3" });
