@@ -174,7 +174,6 @@ html.no-js .preloader, .preloader.is-done { display: none; }
   .clip { bottom: auto; height: 48%; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 70%, transparent); }
   .clip video { object-position: 54% 50%; }
   .clip--hero { height: 36%; }
-  .footer { padding-bottom: 150px; } /* room for the button bar and the Netlify badge */
   .mission__text em { display: block; }
 }
 
@@ -490,7 +489,7 @@ main, .footer { position: relative; z-index: 2; }
   .mobile-cta.is-on { transform: none; }
   .mobile-cta a { flex: 1; text-align: center; padding: 14px; border-radius: 999px; font-weight: 500; min-height: 48px; }
   .mobile-cta a:first-child { background: var(--marigold); color: var(--navy-950); }
-  .footer { padding-bottom: 100px; }
+  .footer { padding-bottom: 150px; } /* room for the button bar and the Netlify badge */
 }
 @media (max-width: 600px) {
   .nav { padding-block: 14px; }
