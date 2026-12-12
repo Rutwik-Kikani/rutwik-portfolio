@@ -1,0 +1,11 @@
+# Private source photos: used for Higgsfield only, never published
+Media/
+# Local tooling
+.claude/
+*.dng
+*.psd
+# Private working notes
+BUILD-PLAN.md
+PUBLISH.md
+# Netlify local state
+.netlify/
