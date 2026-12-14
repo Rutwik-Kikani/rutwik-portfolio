@@ -244,7 +244,8 @@
     });
 
     /* --- story --- */
-    gsap.to(".timeline__line span", { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".timeline", start: "top 60%", end: "bottom 60%", scrub: true } });
+    $$(".timeline").forEach(t => gsap.to($(".timeline__line span", t), { scaleY: 1, ease: "none", scrollTrigger: { trigger: t, start: "top 60%", end: "bottom 60%", scrub: true } }));
+    gsap.from(".certs > div", { opacity: 0, y: 30, stagger: .1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: ".certs", start: "top 85%" } });
     $$(".tl").forEach(tl => {
       ScrollTrigger.create({ trigger: tl, start: "top 60%", onEnter: () => tl.classList.add("is-active"), onLeaveBack: () => tl.classList.remove("is-active") });
       gsap.from(tl.children, { opacity: 0, y: 30, stagger: .06, duration: 1, ease: "expo.out", scrollTrigger: { trigger: tl, start: "top 85%" } });
@@ -328,7 +329,7 @@
     $$(".odo").forEach(el => el.textContent = (el.dataset.prefix || "") + el.dataset.value + (el.dataset.suffix || ""));
     $$(".tl").forEach(t => t.classList.add("is-active"));
     $$(".viz--pipe circle").forEach(c => c.classList.add("is-on"));
-    $(".timeline__line span").style.transform = "scaleY(1)";
+    $$(".timeline__line span").forEach(l => (l.style.transform = "scaleY(1)"));
     $(".process").style.setProperty("--p", 1);
     $(".footer__word").style.setProperty("--fill", "100%");
   }
