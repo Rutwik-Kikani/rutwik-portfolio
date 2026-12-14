@@ -183,8 +183,6 @@
      ========================================================= */
   function initScroll() {
     if (reduced) { utilities(); simpleReveals(); return; }
-    const mm = gsap.matchMedia();
-
     /* --- hero kinetic exit --- */
     const chars = [];
     $$(".hero__title .line__in").forEach(l => {
@@ -230,22 +228,14 @@
       gsap.from($$(".wi", h), { yPercent: 110, duration: 1.3, stagger: .05, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 85%" } });
     });
 
-    /* --- pillars: horizontal on desktop --- */
-    mm.add("(min-width: 900px)", () => {
-      const track = $(".pillars__track");
-      const dist = () => track.scrollWidth - innerWidth;
-      const tl = gsap.timeline({ scrollTrigger: { trigger: ".pillars__pin", pin: true, start: "top top", end: () => "+=" + dist() * 1.2, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 } });
-      tl.to(track, { x: () => -dist(), ease: "none" });
-      vizAnimations(tl);
-    });
-    mm.add("(max-width: 899px)", () => {
-      $$(".pillar").forEach(p => gsap.from(p, { opacity: 0, y: 60, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: p, start: "top 85%" } }));
-      vizAnimations(null);
-    });
+    /* --- shared clip: ease back a little as the cards arrive --- */
+    gsap.to(".clip--scene", { opacity: .45, ease: "none", scrollTrigger: { trigger: ".pillars", start: "top 80%", end: "top 10%", scrub: true } });
+    gsap.from(".pillars__track", { opacity: 0, y: 60, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".pillars__track", start: "top 85%" } });
+    gsap.from(".viz--tree .viz__nodes rect", { opacity: 0, scale: .4, transformOrigin: "center", stagger: .08, duration: .8, ease: "back.out(2)", scrollTrigger: { trigger: ".pillars__track", start: "top 60%" } });
+    gsap.from(".viz--tree .viz__lines path", { strokeDasharray: 600, strokeDashoffset: 600, duration: 1.6, ease: "power2.inOut", scrollTrigger: { trigger: ".pillars__track", start: "top 60%" } });
 
     /* --- story --- */
     $$(".timeline").forEach(t => gsap.to($(".timeline__line span", t), { scaleY: 1, ease: "none", scrollTrigger: { trigger: t, start: "top 60%", end: "bottom 60%", scrub: true } }));
-    gsap.from(".certs > div", { opacity: 0, y: 30, stagger: .1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: ".certs", start: "top 85%" } });
     $$(".tl").forEach(tl => {
       ScrollTrigger.create({ trigger: tl, start: "top 60%", onEnter: () => tl.classList.add("is-active"), onLeaveBack: () => tl.classList.remove("is-active") });
       gsap.from(tl.children, { opacity: 0, y: 30, stagger: .06, duration: 1, ease: "expo.out", scrollTrigger: { trigger: tl, start: "top 85%" } });
@@ -285,22 +275,72 @@
     utilities();
   }
 
-  function vizAnimations(parentTl) {
-    const trig = sel => ({ trigger: sel, start: "top 75%", containerAnimation: undefined });
-    // component tree assembles
-    gsap.from(".viz--tree .viz__nodes rect", { opacity: 0, scale: .4, transformOrigin: "center", stagger: .08, duration: .8, ease: "back.out(2)", scrollTrigger: { trigger: ".pillars", start: "top 40%" } });
-    gsap.from(".viz--tree .viz__lines path", { strokeDasharray: 600, strokeDashoffset: 600, duration: 1.6, ease: "power2.inOut", scrollTrigger: { trigger: ".pillars", start: "top 40%" } });
-    // bars grow (scrubbed with pillar 2 entering)
-    const bars = $$(".viz--bars rect"), heights = [.45, .7, .55, .95, .65, .8];
-    bars.forEach((b, i) => gsap.set(b, { scaleY: .05 }));
-    const pipe = $$(".viz--pipe circle");
-    if (parentTl) {
-      parentTl.to(bars, { scaleY: i => heights[i], stagger: .02, duration: .25, ease: "power2.out" }, .2);
-      pipe.forEach((c, i) => parentTl.call(() => c.classList.toggle("is-on", parentTl.scrollTrigger.direction > 0), null, .62 + i * .08));
-    } else {
-      gsap.to(bars, { scaleY: i => heights[i], stagger: .08, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".viz--bars", start: "top 85%" } });
-      pipe.forEach((c, i) => ScrollTrigger.create({ trigger: ".viz--pipe", start: "top 80%", once: true, onEnter: () => setTimeout(() => c.classList.add("is-on"), 300 * i) }));
+  /* =========================================================
+     PILLARS CAROUSEL
+     Moves by itself, independent of page scroll. The active dot fills up
+     and its end starts the next card. Holds while hovered, focused,
+     dragged or off screen. Swipe, drag, dots and arrow keys all work.
+     ========================================================= */
+  function carousel() {
+    const sec = $(".pillars"), track = $(".pillars__track"), cards = $$(".pillar", track);
+    const nav = $(".pillars__nav"), dots = $$(".pillars__dot", nav), pause = $(".pillars__pause", nav);
+    const hold = new Set(["away"]);
+    let cur = -1;
+    const left = c => c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2;
+    const setHold = (why, on) => { on ? hold.add(why) : hold.delete(why); sec.classList.toggle("is-held", hold.size > 0); };
+    const go = i => track.scrollTo({ left: left(cards[(i + cards.length) % cards.length]), behavior: reduced ? "auto" : "smooth" });
+
+    function activate(i) {
+      if (i === cur) return;
+      cur = i;
+      cards.forEach((c, n) => c.classList.toggle("is-active", n === i));
+      dots.forEach((d, n) => { d.classList.toggle("is-on", n === i); n === i ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current"); });
+      if (reduced || !window.gsap) return;
+      const bars = $$(".viz--bars rect", cards[i]), heights = [.45, .7, .55, .95, .65, .8];
+      if (bars.length) gsap.fromTo(bars, { scaleY: .05 }, { scaleY: n => heights[n], stagger: .08, duration: 1.2, delay: .3, ease: "expo.out", overwrite: true });
+      $$(".viz--pipe circle").forEach((c, n) => { clearTimeout(c._t); c.classList.remove("is-on"); if (cards[i].contains(c)) c._t = setTimeout(() => c.classList.add("is-on"), 500 + 350 * n); });
     }
+    const nearest = () => cards.reduce((best, c, n) => Math.abs(left(c) - track.scrollLeft) < Math.abs(left(cards[best]) - track.scrollLeft) ? n : best, 0);
+
+    nav.hidden = false;
+    sec.classList.add("has-carousel", "is-held");
+    track.addEventListener("scroll", () => activate(nearest()), { passive: true });
+    activate(0);
+    dots.forEach((d, i) => {
+      d.addEventListener("click", () => go(i));
+      d.addEventListener("animationend", () => go(cur + 1));
+    });
+    track.addEventListener("keydown", e => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (step) { e.preventDefault(); go(clamp(cur + step, 0, cards.length - 1)); }
+    });
+
+    if (reduced) pause.hidden = true; // no auto movement: dots, swipe and keys only
+    else sec.classList.add("is-auto");
+    pause.addEventListener("click", () => {
+      const on = !hold.has("user"); setHold("user", on);
+      pause.textContent = on ? "Play" : "Pause"; pause.setAttribute("aria-pressed", on);
+    });
+    new IntersectionObserver(([e]) => setHold("away", !e.isIntersecting), { threshold: .4 }).observe(track);
+    track.addEventListener("pointerenter", e => e.pointerType === "mouse" && setHold("hover", true));
+    track.addEventListener("pointerleave", () => setHold("hover", false));
+    track.addEventListener("touchstart", () => setHold("touch", true), { passive: true });
+    ["touchend", "touchcancel"].forEach(t => track.addEventListener(t, () => setHold("touch", false)));
+    track.addEventListener("focus", () => setHold("focus", track.matches(":focus-visible")));
+    track.addEventListener("blur", () => setHold("focus", false));
+
+    /* mouse drag */
+    let drag = null;
+    track.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0) drag = { x: e.clientX, from: track.scrollLeft, card: cur }; });
+    addEventListener("pointermove", e => { if (!drag) return; track.classList.add("is-drag"); track.scrollLeft = drag.from - (e.clientX - drag.x); });
+    const drop = e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, target = Math.abs(dx) > 60 ? clamp(drag.card - Math.sign(dx), 0, cards.length - 1) : drag.card;
+      drag = null; go(target);
+      setTimeout(() => track.classList.remove("is-drag"), 700); // snap again once the glide is over
+    };
+    addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+    addEventListener("resize", () => track.scrollTo({ left: left(cards[cur]), behavior: "auto" }));
   }
 
   function marquees() {
@@ -340,6 +380,7 @@
   let utilsDone = false;
   function utilities() {
     if (utilsDone) return; utilsDone = true;
+    carousel();
 
     /* nav hide / show + solid */
     const nav = $(".nav"), mob = $(".mobile-cta");

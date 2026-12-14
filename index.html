@@ -106,10 +106,13 @@
       </div>
     </section>
 
+    <!-- 03 + 04 share one clip: it stays in place while both sections scroll over it -->
+    <div class="scene">
+    <div class="scene__bg" aria-hidden="true"><div class="scene__hold"><div class="clip clip--scene clip--right"><video muted playsinline preload="none" tabindex="-1" data-src="assets/video/systems-globe-1080.mp4" data-src-sm="assets/video/systems-globe.mp4"></video></div></div></div>
+
     <!-- 03 MISSION -->
     <section class="mission section" data-label="// 01 — WHY I BUILD" aria-labelledby="mission-h">
       <div class="mission__pin">
-      <div class="clip clip--right" aria-hidden="true"><video muted playsinline preload="none" tabindex="-1" data-src="assets/video/systems-globe-1080.mp4" data-src-sm="assets/video/systems-globe.mp4"></video></div>
       <p class="label mono">// 01 — WHY I BUILD</p>
       <h2 id="mission-h" class="mission__text js-words">I have fun building. <em>More fun when it works.</em></h2>
       </div>
@@ -117,13 +120,11 @@
 
     <!-- 04 PILLARS -->
     <section class="pillars" id="pillars" data-label="// 02 — WHAT I DO" aria-labelledby="pillars-h">
-      <div class="pillars__pin">
-        <div class="clip clip--pillars" aria-hidden="true"><video muted playsinline preload="none" tabindex="-1" data-src="assets/video/dashboards.mp4" data-from="3.6" data-to="8.6"></video></div>
         <div class="pillars__head">
           <p class="label mono">// 02 — WHAT I DO</p>
           <h2 id="pillars-h" class="h2">Three things, <i class="serif">done</i> properly.</h2>
         </div>
-        <div class="pillars__track" data-cursor="DRAG">
+        <div class="pillars__track" data-cursor="DRAG" role="group" aria-roledescription="carousel" aria-label="What I do" tabindex="0">
           <article class="pillar">
             <span class="pillar__num" aria-hidden="true">01</span>
             <div class="pillar__body">
@@ -165,8 +166,14 @@
             </svg>
           </article>
         </div>
-      </div>
+        <div class="pillars__nav" hidden>
+          <button type="button" class="pillars__dot" aria-label="Show full stack development"><i></i></button>
+          <button type="button" class="pillars__dot" aria-label="Show data and analytics"><i></i></button>
+          <button type="button" class="pillars__dot" aria-label="Show DevOps and quality"><i></i></button>
+          <button type="button" class="pillars__pause mono" aria-pressed="false">Pause</button>
+        </div>
     </section>
+    </div>
 
     <!-- 05 STORY -->
     <section class="story section" id="story" data-label="// 03 — THE ROUTE" aria-labelledby="story-h">
@@ -199,9 +206,6 @@
               <li class="tl"><p class="tl__when mono">MAY 2023 — AUG 2024 · ONTARIO</p><h4>Conestoga College</h4><p class="tl__role">Graduate Certificate, Mobile Solutions Development, with Distinction</p><p>Capstone eCommerce app with Stripe payments, graded <b>A+</b>, and a Selenium and Postman test framework that ran in CI.</p></li>
               <li class="tl"><p class="tl__when mono">SEP 2017 — APR 2021 · INDIA</p><h4>Dharmsinh Desai University</h4><p class="tl__role">B.Tech. Computer Engineering, First Class</p><p>Where the habit of taking things apart to see how they work began.</p></li>
             </ol>
-            <div class="certs">
-              <div><h4 class="mono">CERTIFICATIONS</h4><ul><li>AWS Certified Cloud Practitioner</li><li>Google AI Professional Certificate</li><li>Salesforce Certified Platform Foundations</li><li>Postman API Fundamentals Student Expert</li></ul></div>
-            </div>
           </section>
         </div>
       </div>
